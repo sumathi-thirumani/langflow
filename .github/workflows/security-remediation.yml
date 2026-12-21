@@ -3,67 +3,71 @@ name: Security Remediation
 on:
   workflow_dispatch:
     inputs:
-      # General
+      # General Configuration
       base_branch:
-        description: 'General | Base branch (blank = repository default)'
+        description: 'Base branch (blank = repository default)'
         required: false
         default: 'chore/security-remediation'
         type: string
+
       ecosystem:
-        description: 'General | Ecosystem'
+        description: 'Ecosystem'
         required: false
         default: All
         type: choice
         options:
           - All
           - python
+          # - dotnet
           - npm/yarn/pnpm
+
       artifact_output:
-        description: 'General | Export remediation artifacts'
+        description: 'Export remediation artifacts'
         required: false
         default: false
         type: boolean
+
       dry_run:
-        description: 'General | Analyze only; do not create issues'
+        description: 'Analyze only (no issues created)'
         required: false
         default: true
         type: boolean
 
-      # LLM Integration
-      llm_enabled:
-        description: 'LLM | Enable Ollama'
-        required: false
-        default: false
-        type: boolean
-      llm_grouping_enabled:
-        description: 'LLM | Grouping'
-        required: false
-        default: true
-        type: boolean
-      # llm_verification_suggestions_enabled:
-      #   description: 'LLM | Verification'
+      # LLM Configuration
+      # llm_enabled:
+      #   description: 'Enable Ollama'
       #   required: false
-      #   default: true
+      #   default: false
       #   type: boolean
 
-      # Runtime versions (optional)
+      llm_grouping_enabled:
+        description: 'Enable LLM grouping'
+        required: false
+        default: true
+        type: boolean
+
+      # Runtime Configuration
       python_version:
-        description: 'Runtime | Python version (e.g. 3.10). auto = detected, else 3.12'
+        description: 'Python version (auto; fallback: 3.12)'
         required: false
         default: auto
         type: string
+
       node_version:
-        description: 'Runtime | Node.js version (e.g. 20). auto = detected, else 20.18.0'
+        description: 'Node.js version (auto; fallback: 20.18.0)'
         required: false
         default: auto
         type: string
-      dotnet_version:
-        description: 'Runtime | .NET SDK version (e.g. 8.0.404). auto = detected, else 8.0.100'
-        required: false
-        default: auto
-        type: string
+
+      # dotnet_version:
+      #   description: '.NET SDK version (auto; fallback: 8.0.100)'
+      #   required: false
+      #   default: auto
+      #   type: string
+
+      # Package Manager Configuration
       yarn_version:
-        description: 'Package Manager | Yarn version (e.g. 1.22.22). auto = detected, else 1.22.22'
+        description: 'Yarn version (auto; fallback: 1.22.22)'
         required: false
         default: auto
         type: string
@@ -92,8 +96,8 @@ jobs:
       ecosystem: ${{ inputs.ecosystem }}
       artifact_output: ${{ inputs.artifact_output }}
       dry_run: ${{ inputs.dry_run }}
-      llm_enabled: ${{ inputs.llm_enabled }}
-      llm_grouping_enabled: ${{ inputs.llm_enabled && inputs.llm_grouping_enabled }}
+      llm_enabled: ${{ inputs.llm_grouping_enabled }}
+      llm_grouping_enabled: ${{ inputs.llm_grouping_enabled }}
       llm_verification_suggestions_enabled: false
       python_version: ${{ inputs.python_version }}
       node_version: ${{ inputs.node_version }}
