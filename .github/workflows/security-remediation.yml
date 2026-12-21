@@ -5,12 +5,12 @@ on:
     inputs:
       # General
       base_branch:
-        description: Branch
+        description: 'General | Base branch (blank = repository default)'
         required: false
-        default: ''
+        default: 'chore/security-remediation'
         type: string
       ecosystem:
-        description: Ecosystem
+        description: 'General | Ecosystem'
         required: false
         default: All
         type: choice
@@ -19,48 +19,53 @@ on:
           - python
           - npm/yarn/pnpm
       artifact_output:
-        description: Export remediation artifacts
+        description: 'General | Export remediation artifacts'
         required: false
         default: false
         type: boolean
       dry_run:
-        description: Analyze only; do not create issues
+        description: 'General | Analyze only; do not create issues'
         required: false
         default: true
         type: boolean
 
       # LLM Integration
       llm_enabled:
-        description: LLM Enabled (Ollama)
+        description: 'LLM | Enable Ollama'
         required: false
         default: false
         type: boolean
       llm_grouping_enabled:
-        description: 'LLM: Grouping'
+        description: 'LLM | Grouping'
         required: false
         default: true
         type: boolean
-      llm_verification_suggestions_enabled:
-        description: 'LLM: Verification suggestions'
-        required: false
-        default: true
-        type: boolean
+      # llm_verification_suggestions_enabled:
+      #   description: 'LLM | Verification'
+      #   required: false
+      #   default: true
+      #   type: boolean
 
       # Runtime versions (optional)
       python_version:
-        description: Project Python version (for example 3.10)
+        description: 'Runtime | Python version (e.g. 3.10). auto = detected, else 3.12'
         required: false
-        default: ''
+        default: auto
         type: string
       node_version:
-        description: Project Node.js version (for example 20)
+        description: 'Runtime | Node.js version (e.g. 20). auto = detected, else 20.18.0'
         required: false
-        default: ''
+        default: auto
         type: string
       dotnet_version:
-        description: Project .NET SDK version (for example 8.0.404)
+        description: 'Runtime | .NET SDK version (e.g. 8.0.404). auto = detected, else 8.0.100'
         required: false
-        default: ''
+        default: auto
+        type: string
+      yarn_version:
+        description: 'Package Manager | Yarn version (e.g. 1.22.22). auto = detected, else 1.22.22'
+        required: false
+        default: auto
         type: string
 
 jobs:
@@ -75,7 +80,7 @@ jobs:
 
   invoke-security-remediation:
     if: ${{ github.ref == 'refs/heads/chore/security-remediation' }}
-    uses: sumathi-thirumani/bc-scaffold/.github/workflows/security-vulnerability-remediation.yml@feature/ollama-integration
+    uses: sumathi-thirumani/bc-scaffold/.github/workflows/security-vulnerability-remediation.yml@feature/ollama-ecosystem-discovery
     permissions:
       contents: write
       pull-requests: write
@@ -89,7 +94,8 @@ jobs:
       dry_run: ${{ inputs.dry_run }}
       llm_enabled: ${{ inputs.llm_enabled }}
       llm_grouping_enabled: ${{ inputs.llm_enabled && inputs.llm_grouping_enabled }}
-      llm_verification_suggestions_enabled: ${{ inputs.llm_enabled && inputs.llm_verification_suggestions_enabled }}
+      llm_verification_suggestions_enabled: false
       python_version: ${{ inputs.python_version }}
       node_version: ${{ inputs.node_version }}
       dotnet_version: ${{ inputs.dotnet_version }}
+      yarn_version: ${{ inputs.yarn_version }}
